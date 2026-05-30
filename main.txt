@@ -1,0 +1,72 @@
+#include <iostream>
+#include <string>
+
+// 1. Clase Base: Empleado
+class Empleado {
+protected: // 'protected' permite que las clases hijas accedan a estas variables
+    std::string nombre;
+    double salario_base;
+
+public:
+    // Constructor (Equivalente al __init__)
+    Empleado(std::string nom, double salario) : nombre(nom), salario_base(salario) {}
+
+    // Destructor virtual (Buena práctica obligatoria en C++ al usar herencia)
+    virtual ~Empleado() = default;
+
+    // Getter para el nombre (en C++ los atributos suelen ser privados/protegidos)
+    std::string get_nombre() const { return nombre; }
+
+    // 'virtual' permite que esta función sea sobrescrita por las clases hijas
+    virtual double calcular_pago() const {
+        return salario_base;
+    }
+
+    // El equivalente al __str__ en C++ es sobrecargar el operador de flujo (<<)
+    virtual void imprimir(std::ostream& os) const {
+        os << "Empleado: " << nombre << " | y con salario base: " << salario_base;
+    }
+
+    // Amigo global para poder usar: std::cout << empleado;
+    friend std::ostream& operator<<(std::ostream& os, const Empleado& emp) {
+        emp.imprimir(os);
+        return os;
+    }
+};
+
+// 2. Clase Hija: Gerente (Hereda de Empleado)
+class Gerente : public Empleado {
+private:
+    double bono;
+
+public:
+    // Constructor: Llama al constructor de la clase base (como el super().__init__)
+    Gerente(std::string nom, double salario, double b) : Empleado(nom, salario), bono(b) {}
+
+    // Sobrescribimos calcular_pago usando 'override'
+    double calcular_pago() const override {
+        // Empleado::calcular_pago() es el equivalente a super().calcular_pago()
+        return Empleado::calcular_pago() + bono;
+    }
+
+    // Sobrescribimos el método de impresión
+    void imprimir(std::ostream& os) const override {
+        Empleado::imprimir(os); // Llama al __str__ de la base
+        os << " | Bono:$" << bono;
+    }
+};
+
+// 3. Función Principal
+int main() {
+    std::cout << "------ Registro de Personal -------\n";
+
+    Empleado emp1("Carlitos", 1000.0);
+    std::cout << emp1 << "\n"; // Llama al operador <<
+    std::cout << "Pago Total de " << emp1.get_nombre() << ": $" << emp1.calcular_pago() << "\n\n";
+
+    Gerente gerente1("Ania", 2000.0, 600.0);
+    std::cout << gerente1 << "\n"; // Llama al operador << modificado
+    std::cout << "Pago Total de " << gerente1.get_nombre() << ": $" << gerente1.calcular_pago() << "\n";
+
+    return 0;
+}
